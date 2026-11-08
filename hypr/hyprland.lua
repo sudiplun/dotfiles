@@ -13,6 +13,9 @@ dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/boo
 -- Load Omarchy defaults.
 require("default.hypr.omarchy")
 
+-- Toggle config flags dynamically.
+require("default.hypr.toggles")
+
 -- Put your personal overrides in these files. They're loaded after Omarchy's
 -- defaults so package updates can improve the defaults without rewriting your
 -- ~/.config/hypr files.
@@ -23,5 +26,3 @@ require("hypr.looknfeel")
 require("hypr.autostart")
 require("hypr.windowrule")
 
--- Toggle config flags dynamically.
-require("default.hypr.toggles")
