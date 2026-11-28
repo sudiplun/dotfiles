@@ -11,6 +11,9 @@ dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/boo
 -- omarchy_preinstalled_bindings = false
 
 -- Load Omarchy defaults.
+-- Your own gestures replace Omarchy's defaults.
+-- omarchy_default_gestures = true
+
 require("default.hypr.omarchy")
 
 -- Toggle config flags dynamically.
@@ -25,4 +28,4 @@ require("hypr.bindings")
 require("hypr.looknfeel")
 require("hypr.autostart")
 require("hypr.windowrule")
-
+require("hypr.omacast")

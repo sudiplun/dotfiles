@@ -7,8 +7,7 @@
 #   2) hypr         -> ${XDG_CONFIG_HOME:-$HOME/.config}/hypr
 #   3) nvim         -> ${XDG_CONFIG_HOME:-$HOME/.config}/nvim
 #   4) tmux         -> ${XDG_CONFIG_HOME:-$HOME/.config}/tmux
-#
-# Usage: ./setup.sh [selection]
+# Usage: ./setup.sh [selection ...]
 #   selection = "all" or one or more numbers (comma/space separated, e.g. 1,2,3).
 #   If omitted, the script prompts interactively.
 
@@ -74,7 +73,6 @@ setup_bash()   { link_target "$DOTFILES_DIR/bash/.bashrc"   "$HOME/.bashrc"; }
 setup_hypr()   { link_target "$DOTFILES_DIR/hypr"           "$CONFIG_DIR/hypr"; }
 setup_nvim()   { link_target "$DOTFILES_DIR/nvim"           "$CONFIG_DIR/nvim"; }
 setup_tmux()   { link_target "$DOTFILES_DIR/tmux"           "$CONFIG_DIR/tmux"; }
-
 print_menu() {
     echo
     echo "Dotfiles setup — choose what to install:"
@@ -115,7 +113,7 @@ main() {
 
     # Accept selection as an optional argument; otherwise prompt.
     if [[ $# -ge 1 ]]; then
-        selection="$1"
+        selection="$*"
     else
         print_menu
         read -rp "Selection [all]: " selection

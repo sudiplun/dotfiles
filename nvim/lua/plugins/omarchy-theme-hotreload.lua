@@ -6,6 +6,33 @@ return {
 		priority = 1000,
 		config = function()
 			local transparency_file = vim.fn.stdpath("config") .. "/plugin/after/transparency.lua"
+			local generation_file = vim.fn.expand("~/.local/state/omarchy/current/theme.generation")
+			local function current_generation()
+				if vim.fn.filereadable(generation_file) ~= 1 then
+					return nil
+				end
+				return vim.fn.readfile(generation_file)[1]
+			end
+
+			-- Omarchy replaces its current theme directory on every theme change.
+			-- Watch its generation marker so an open Neovim instance can reload too.
+			local generation = current_generation()
+			local timer = (vim.uv or vim.loop).new_timer()
+			timer:start(1000, 1000, vim.schedule_wrap(function()
+				local next_generation = current_generation()
+				if next_generation and next_generation ~= generation then
+					generation = next_generation
+					vim.api.nvim_exec_autocmds("User", { pattern = "LazyReload" })
+				end
+			end))
+
+			vim.api.nvim_create_autocmd("VimLeavePre", {
+				once = true,
+				callback = function()
+					timer:stop()
+					timer:close()
+				end,
+			})
 
 			vim.api.nvim_create_autocmd("User", {
 				pattern = "LazyReload",
