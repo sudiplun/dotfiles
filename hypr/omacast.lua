@@ -6,3 +6,7 @@ hl.define_submap("omacast", function()
 end)
 -- Blur behind the launcher under Glassy Windows.
 hl.layer_rule({ match = { namespace = "^omacast$" }, blur = true, ignore_alpha = 0.3 })
+hl.unbind("SUPER + CTRL + V")
+o.bind("SUPER + CTRL + V", "omacast clipboard history", hl.dsp.global("omacast:clipboard"), { submap_universal = true })
+hl.unbind("SUPER + CTRL + T")
+o.bind("SUPER + CTRL + T", "omacast switch theme", hl.dsp.global("omacast:theme"), { submap_universal = true })

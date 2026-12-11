@@ -22,11 +22,9 @@
 
 -- Disable a default binding without replacing it.
 hl.unbind("SUPER + SHIFT + B")
-
--- Logitech MX Keys examples:
--- o.bind("SUPER + SHIFT + S", nil, "omarchy-capture-screenshot")
--- o.bind("SUPER + H", nil, "voxtype record toggle")
--- o.bind("SUPER + PERIOD", nil, "omarchy-shell shell toggle omarchy.emojis")
+hl.unbind("SUPER + SHIFT + C")
+hl.unbind("SUPER + SHIFT + E")
+hl.unbind("SUPER + SHIFT + X")
 
 for i = 1, 5 do
 	local key = i % 10 -- 10 maps to key 0
@@ -40,16 +38,19 @@ o.bind("CTRL + M", "Mute microphone", { launch = "pamixer --default-source -m" }
 o.bind("CTRL + SHIFT + M", "UnMute microphone", { launch = "pamixer --default-source -u" })
 
 -- extra apps
-o.bind("SUPER + X", "Password Manager", "keepassxc")
+o.bind("SUPER + SHIFT + E", "Gmail", "xdg-open https://mail.google.com")
+o.bind("SUPER + SHIFT + X", "Password Manager", "keepassxc")
 o.bind("SUPER + SHIFT + B", "Google Chrome", "google-chrome-stable")
+o.bind("SUPER + SHIFT + L", "Ladybird browser", "ladybird")
+o.bind("SUPER + SHIFT + C", "Zapfast", "zapfast")
 
 -- flea --default: begin. Written by `flea --default`; `flea --default off` removes the block whole.
 hl.unbind("SUPER + SHIFT + F")
 o.bind("SUPER + SHIFT + F", "File manager", { launch = "flea --gui" })
 hl.unbind("SUPER + ALT + SHIFT + F")
 o.bind("SUPER + ALT + SHIFT + F", "File manager (cwd)", { launch = 'flea --gui "$(omarchy-cmd-terminal-cwd)"' })
--- flea --default: end.
---
--- flea --picker: begin. Written by `flea --picker`; `flea --picker off` removes the block whole.
 o.window("com.thisisgm.flea.picker", { tag = "+floating-window" })
 -- flea --picker: end.
+o.bind("SUPER + CTRL + M", "Makase", { panel = "io.github.itsthecsguy.makase" }) -- makase:18f011f83610eab85e61.0
+for _, keys in ipairs({ "SUPER + SHIFT + M", "SHIFT + SUPER + M" }) do hl.unbind(keys) end -- makase:18f01200a7559e2d60a3.0
+o.bind("SUPER + SHIFT + M", "Metrolist", { launch = "metrolist" }) -- makase:18f022692bef72c8a35c.0

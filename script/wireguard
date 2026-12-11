@@ -1,0 +1,198 @@
+#!/usr/bin/env bash
+#
+# wgctl - WireGuard interface manager
+#
+# Manages a WireGuard interface (defaults to wg0; override with -i).
+#
+
+set -euo pipefail
+
+# -----------------------------------------------------------------------------
+# Configuration
+# -----------------------------------------------------------------------------
+SCRIPT_NAME="wgctl"
+INTERFACE="wg0"
+COMMAND=""
+
+# -----------------------------------------------------------------------------
+# Color output (disabled when not a terminal)
+# -----------------------------------------------------------------------------
+if [[ -t 1 ]]; then
+    C_RESET=$'\033[0m'
+    C_BOLD=$'\033[1m'
+    C_RED=$'\033[31m'
+    C_GREEN=$'\033[32m'
+    C_YELLOW=$'\033[33m'
+    C_BLUE=$'\033[34m'
+else
+    C_RESET=''
+    C_BOLD=''
+    C_RED=''
+    C_GREEN=''
+    C_YELLOW=''
+    C_BLUE=''
+fi
+
+info()  { printf '%b[INFO]%b  %s\n' "$C_BLUE"   "$C_RESET" "$*"; }
+ok()    { printf '%b[OK]%b    %s\n' "$C_GREEN"  "$C_RESET" "$*"; }
+error() { printf '%b[ERROR]%b %s\n' "$C_RED"    "$C_RESET" "$*" >&2; }
+
+die() { error "$*"; exit 1; }
+
+# -----------------------------------------------------------------------------
+# Helpers
+# -----------------------------------------------------------------------------
+is_root() { [[ "$(id -u)" -eq 0 ]]; }
+
+config_path() { printf '/etc/wireguard/%s.conf' "$INTERFACE"; }
+
+# Returns 0 when the interface exists and is up.
+is_active() { wg show "$INTERFACE" >/dev/null 2>&1; }
+
+# Require root privileges.
+require_root() {
+    is_root || die "this script must be run as root (or via sudo)"
+}
+
+# Require wg and wg-quick to be installed.
+require_tools() {
+    local missing=0
+    for tool in wg wg-quick; do
+        if ! command -v "$tool" >/dev/null 2>&1; then
+            error "required tool not found in PATH: $tool"
+            missing=1
+        fi
+    done
+    [[ $missing -eq 0 ]] || die "install wireguard-tools to continue"
+}
+
+# -----------------------------------------------------------------------------
+# Subcommands
+# -----------------------------------------------------------------------------
+cmd_up() {
+    require_tools
+    require_root
+    [[ -f "$(config_path)" ]] || die "config not found: $(config_path)"
+
+    if is_active; then
+        ok "interface $INTERFACE is already up"
+        return 0
+    fi
+
+    info "bringing up interface $INTERFACE..."
+    wg-quick up "$INTERFACE"
+    ok "interface $INTERFACE is up"
+}
+
+cmd_down() {
+    require_tools
+    require_root
+
+    if ! is_active; then
+        ok "interface $INTERFACE is already down"
+        return 0
+    fi
+
+    info "bringing down interface $INTERFACE..."
+    wg-quick down "$INTERFACE"
+    ok "interface $INTERFACE is down"
+}
+
+cmd_restart() {
+    require_tools
+    require_root
+    [[ -f "$(config_path)" ]] || die "config not found: $(config_path)"
+
+    if is_active; then
+        info "interface $INTERFACE is up, taking it down..."
+        wg-quick down "$INTERFACE"
+    else
+        ok "interface $INTERFACE is already down"
+    fi
+
+    info "bringing up interface $INTERFACE..."
+    wg-quick up "$INTERFACE"
+    ok "interface $INTERFACE has been restarted"
+}
+
+cmd_status() {
+    require_tools
+
+    if is_active; then
+        ok "interface $INTERFACE is up"
+    else
+        info "interface $INTERFACE is down"
+    fi
+
+    printf '\n%s\n' "$(wg show "$INTERFACE" 2>&1 || true)"
+}
+
+# -----------------------------------------------------------------------------
+# Usage
+# -----------------------------------------------------------------------------
+usage() {
+    cat <<EOF
+${C_BOLD}${SCRIPT_NAME}${C_RESET} - Manage a WireGuard interface
+
+${C_BOLD}USAGE:${C_RESET}
+    ${SCRIPT_NAME} [-i <interface>] <command>
+    ${SCRIPT_NAME} {-h|--help|help}
+
+${C_BOLD}OPTIONS:${C_RESET}
+    -i <interface>  WireGuard interface name (default: wg0)
+
+${C_BOLD}COMMANDS:${C_RESET}
+    up       Bring the interface up with wg-quick up
+    down     Bring the interface down with wg-quick down
+    restart  Take the interface down (if active) then bring it back up
+    status   Show whether the interface is up or down, plus \`wg show\` output
+    help     Show this help message
+
+${C_BOLD}EXAMPLES:${C_RESET}
+    ${SCRIPT_NAME} up
+    ${SCRIPT_NAME} -i wg1 down
+    ${SCRIPT_NAME} restart
+    ${SCRIPT_NAME} status
+
+EOF
+}
+
+# -----------------------------------------------------------------------------
+# Argument parsing
+# -----------------------------------------------------------------------------
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -i)
+            [[ $# -ge 2 ]] || die "option -i requires an argument"
+            INTERFACE="$2"
+            shift 2
+            ;;
+        -h|--help|help)
+            usage
+            exit 0
+            ;;
+        up|down|restart|status)
+            COMMAND="$1"
+            shift
+            ;;
+        *)
+            die "unknown argument: $1 (try '${SCRIPT_NAME} help')"
+            ;;
+    esac
+done
+
+# No command given -> show usage
+if [[ -z "$COMMAND" ]]; then
+    usage
+    exit 0
+fi
+
+# -----------------------------------------------------------------------------
+# Dispatch
+# -----------------------------------------------------------------------------
+case "$COMMAND" in
+    up)      cmd_up ;;
+    down)    cmd_down ;;
+    restart) cmd_restart ;;
+    status)  cmd_status ;;
+esac
